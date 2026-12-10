@@ -86,7 +86,7 @@ async def cluster_info() -> dict[str, Any]:
     except db.mongo_connection_errors() as exc:
         raise HTTPException(503, "No primary / unreachable") from exc
 
-@app.get("/api/health")
+@app.get("/api/health", response_model=None)
 async def health() -> dict[str, str] | JSONResponse:
     try:
         db.get_client().admin.command("ping")
