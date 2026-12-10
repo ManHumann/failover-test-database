@@ -41,7 +41,7 @@ def start_client() -> MongoClient[dict[str, Any]]:
     global _client
     if not MONGO_URI:
         raise RuntimeError("MONGO_URI is required")
-    _client = MongoClient(MONGO_URI, read_preference=_read_preference(), write_concern=WriteConcern(w=WRITE_CONCERN), retryWrites=True, serverSelectionTimeoutMS=SERVER_SELECTION_TIMEOUT_MS)
+    _client = MongoClient(MONGO_URI, read_preference=_read_preference(), retryWrites=True, serverSelectionTimeoutMS=SERVER_SELECTION_TIMEOUT_MS)
     _client.admin.command("ping")
     get_notes().create_index([("created_at", DESCENDING)])
     return _client
