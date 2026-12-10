@@ -1,0 +1,7 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>MongoDB Failover Demo</title><link rel="stylesheet" href="/static/style.css"></head>
+<body><main><header><h1>MongoDB replica set</h1><p>Read, write, and failover visibility for <code>rs0</code>.</p></header>
+<section><h2>Cluster</h2><div id="cluster" class="card">Checking cluster…</div><div id="change-banner" class="banner" hidden></div></section>
+<section><h2>Notes</h2><form id="note-form"><input id="note-text" maxlength="280" placeholder="Write a note…" required><button>Add</button></form><p id="note-error" class="error" role="alert"></p><div id="notes"></div></section>
+<section><h2>Write test</h2><button id="test-button">Start</button><span id="test-status"> stopped</span><div class="stats"><span>Successes: <b id="successes">0</b></span><span>Failures: <b id="failures">0</b></span><span>Primary: <b id="test-primary">—</b></span></div><div id="test-log" class="log"></div></section>
+</main><script src="/static/app.js"></script></body></html>

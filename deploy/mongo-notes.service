@@ -1,0 +1,14 @@
+[Unit]
+Description=MongoDB Replica Set Notes Demo
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=ec2-user
+WorkingDirectory=/home/ec2-user/failover-test-database
+EnvironmentFile=/home/ec2-user/failover-test-database/.env
+ExecStart=/home/ec2-user/failover-test-database/.venv/bin/uvicorn app.main:app --host 0.0.0.0 --port 8000
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target
