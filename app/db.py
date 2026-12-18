@@ -35,7 +35,14 @@ def get_database() -> Database[dict[str, Any]]:
     return get_client()[MONGO_DB]
 
 def get_notes() -> Collection[dict[str, Any]]:
-    return get_database().get_collection("notes", write_concern=WriteConcern(w=WRITE_CONCERN))
+    concern: int | str = int(WRITE_CONCERN) if WRITE_CONCERN == "1" else "majority"
+    return get_database().get_collection("notes", write_concern=WriteConcern(w=concern))
+
+def set_write_concern(value: str) -> None:
+    global WRITE_CONCERN
+    if value not in {"1", "majority"}:
+        raise ValueError("WRITE_CONCERN must be '1' or 'majority'")
+    WRITE_CONCERN = value
 
 def start_client() -> MongoClient[dict[str, Any]]:
     global _client

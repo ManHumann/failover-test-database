@@ -2,6 +2,7 @@ from __future__ import annotations
 import logging
 import socket
 import time
+from pathlib import Path
 from contextlib import asynccontextmanager
 from typing import Any
 from bson import ObjectId
@@ -9,6 +10,7 @@ from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
+from dotenv import set_key
 from . import db
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
@@ -25,6 +27,9 @@ app.mount("/static", StaticFiles(directory="static"), name="static")
 
 class NoteCreate(BaseModel):
     text: str = Field(min_length=1, max_length=280)
+
+class WriteConcernUpdate(BaseModel):
+    value: str = Field(pattern="^(1|majority)$")
 
 def serialize_note(note: dict[str, Any]) -> dict[str, Any]:
     return {"id": str(note["_id"]), "text": note["text"], "created_at": note["created_at"].isoformat(), "written_by": note.get("written_by")}
@@ -85,6 +90,20 @@ async def cluster_info() -> dict[str, Any]:
         return {"set_name": hello.get("setName"), "primary": hello.get("primary"), "hosts": hello.get("hosts", []), "me": hello.get("me"), "secondary": hello.get("secondary", False), "round_trip_ms": round((time.perf_counter() - started) * 1000, 1)}
     except db.mongo_connection_errors() as exc:
         raise HTTPException(503, "No primary / unreachable") from exc
+
+@app.get("/api/write-concern")
+async def write_concern_info() -> dict[str, str]:
+    return {"value": db.WRITE_CONCERN}
+
+@app.put("/api/write-concern")
+async def update_write_concern(payload: WriteConcernUpdate) -> dict[str, str]:
+    env_file = Path(__file__).resolve().parent.parent / ".env"
+    try:
+        set_key(str(env_file), "WRITE_CONCERN", payload.value)
+    except OSError as exc:
+        raise HTTPException(500, "Could not save write concern to .env") from exc
+    db.set_write_concern(payload.value)
+    return {"value": db.WRITE_CONCERN}
 
 @app.get("/api/health", response_model=None)
 async def health() -> dict[str, str] | JSONResponse:
